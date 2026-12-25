@@ -15,6 +15,16 @@ npm run dev
 npm test
 ```
 
+## Recorded guitar notes
+
+Hearing currently uses a synth until real samples are added. Put WAV files in `public/samples/` using the layout in `public/samples/README.md`, then run:
+
+```bash
+npm run samples:index
+```
+
+Each sample is one string and one MIDI pitch, so the same note can sound different on different strings.
+
 ## Deploy on Vercel
 
 Pitchy is a static Vite app. Import the repository in Vercel, or run `npx vercel`.

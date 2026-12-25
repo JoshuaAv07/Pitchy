@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "samples:index": "node scripts/index-samples.mjs"
   },
   "dependencies": {
     "i18next": "^27.2.17",

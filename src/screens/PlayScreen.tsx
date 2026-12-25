@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { playMidi } from '../audio/player.ts'
+import { playNote } from '../audio/player.ts'
 import { Fretboard } from '../components/Fretboard.tsx'
 import { NotePad } from '../components/NotePad.tsx'
 import { Timer } from '../components/Timer.tsx'
@@ -18,7 +18,7 @@ import {
   type AnswerLog,
   type Question,
 } from '../game/session.ts'
-import { noteAt, type Position } from '../music/fretboard.ts'
+import { noteAt, type FretNote, type Position } from '../music/fretboard.ts'
 import { formatPitchClass, type PitchClass } from '../music/notes.ts'
 import { useAppState } from '../state/AppState.tsx'
 import type { GameMode } from '../storage/types.ts'
@@ -51,6 +51,14 @@ export function PlayScreen() {
 
   const weakFilter = weak ? weakSpots : undefined
 
+  function playQuestionNote(note: FretNote) {
+    void playNote({
+      midi: note.midi,
+      instrument: settings.instrument,
+      stringIndex: note.position.stringIndex,
+    })
+  }
+
   useEffect(() => {
     const built = buildQuestion(mode, tuning, settings, 0, weakFilter)
     setQuestion(built)
@@ -66,7 +74,7 @@ export function PlayScreen() {
     setFeedback(null)
     finishedRef.current = false
     if (built && (playsPromptSound(built.kind) || playsPromptSound(mode))) {
-      void playMidi(built.note.midi)
+      playQuestionNote(built.note)
     }
   }, [mode, settings, tuning, weak, weakFilter])
 
@@ -136,7 +144,7 @@ export function PlayScreen() {
       setLocked(false)
       setFeedback(null)
       if (built && playsPromptSound(mode)) {
-        void playMidi(built.note.midi)
+        playQuestionNote(built.note)
       }
     }, 650)
     void wasCorrect
@@ -249,7 +257,7 @@ export function PlayScreen() {
         <button
           type="button"
           className="btn secondary"
-          onClick={() => void playMidi(question.note.midi)}
+          onClick={() => playQuestionNote(question.note)}
         >
           {t('play.playAgain')}
         </button>

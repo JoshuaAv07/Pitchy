@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { playMidi } from '../audio/player.ts'
+import { playNote } from '../audio/player.ts'
 import {
   DOUBLE_INLAY_FRETS,
   INLAY_FRETS,
@@ -141,7 +141,11 @@ function FretRow({
         aria-label={`String ${stringIndex + 1}, open`}
         onClick={() => {
           if (playOnClick) {
-            void playMidi(openNote.midi)
+            void playNote({
+              midi: openNote.midi,
+              instrument: tuning.instrument,
+              stringIndex,
+            })
           }
           onFretClick?.({ stringIndex, fret: 0 }, openNote.midi)
         }}
@@ -253,7 +257,11 @@ function StringHit({
       aria-label={`String ${stringIndex + 1}, fret ${fret}`}
       onClick={() => {
         if (playOnClick) {
-          void playMidi(note.midi)
+          void playNote({
+            midi: note.midi,
+            instrument: tuning.instrument,
+            stringIndex,
+          })
         }
         onFretClick?.(position, note.midi)
       }}
