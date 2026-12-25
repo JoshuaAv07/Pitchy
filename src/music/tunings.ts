@@ -8,6 +8,7 @@ export interface Tuning {
   instrument: InstrumentId
   openMidi: number[]
   preset: boolean
+  paused?: boolean
   nameKey?: string
   customName?: string
 }
@@ -62,6 +63,7 @@ export const PRESET_TUNINGS: Tuning[] = [
     instrument: 'guitar',
     openMidi: [midi(0, 2), midi(5, 2), midi(10, 2), midi(3, 3), midi(7, 3), midi(0, 4)],
     preset: true,
+    paused: true,
     nameKey: 'tunings.cStandard',
   },
   {
@@ -69,6 +71,7 @@ export const PRESET_TUNINGS: Tuning[] = [
     instrument: 'guitar',
     openMidi: [midi(2, 2), midi(7, 2), midi(2, 3), midi(7, 3), midi(11, 3), midi(2, 4)],
     preset: true,
+    paused: true,
     nameKey: 'tunings.openG',
   },
   {
@@ -76,6 +79,7 @@ export const PRESET_TUNINGS: Tuning[] = [
     instrument: 'guitar',
     openMidi: [midi(2, 2), midi(9, 2), midi(2, 3), midi(7, 3), midi(9, 3), midi(2, 4)],
     preset: true,
+    paused: true,
     nameKey: 'tunings.dadgad',
   },
   {
@@ -120,7 +124,13 @@ export function defaultTuningId(instrument: InstrumentId): string {
 }
 
 export function presetsFor(instrument: InstrumentId): Tuning[] {
-  return PRESET_TUNINGS.filter((tuning) => tuning.instrument === instrument)
+  return PRESET_TUNINGS.filter(
+    (tuning) => tuning.instrument === instrument && !tuning.paused,
+  )
+}
+
+export function isPausedTuning(tuningId: string): boolean {
+  return PRESET_TUNINGS.some((tuning) => tuning.id === tuningId && tuning.paused)
 }
 
 export function findTuning(

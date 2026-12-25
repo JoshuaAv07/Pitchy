@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import i18n from '../i18n/index.ts'
-import { findTuning, type Tuning } from '../music/tunings.ts'
+import { defaultTuningId, findTuning, type Tuning } from '../music/tunings.ts'
 import {
   getWeakSpots,
   loadProgress,
@@ -37,12 +37,11 @@ const AppStateContext = createContext<AppStateValue | null>(null)
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
 
+  const selectedTuning = findTuning(progress.settings.tuningId, progress.customTunings)
   const tuning =
-    findTuning(progress.settings.tuningId, progress.customTunings) ??
-    findTuning(
-      progress.settings.instrument === 'guitar' ? 'guitar-standard' : 'bass-standard',
-      [],
-    )!
+    selectedTuning && !selectedTuning.paused
+      ? selectedTuning
+      : findTuning(defaultTuningId(progress.settings.instrument), [])!
 
   useEffect(() => {
     document.documentElement.dataset.theme = progress.settings.theme

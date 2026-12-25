@@ -1,6 +1,10 @@
 import { detectLocale } from '../i18n/index.ts'
 import type { PitchClass } from '../music/notes.ts'
-import { defaultTuningId, INSTRUMENT_STRING_COUNT } from '../music/tunings.ts'
+import {
+  defaultTuningId,
+  INSTRUMENT_STRING_COUNT,
+  isPausedTuning,
+} from '../music/tunings.ts'
 import type { Tuning } from '../music/tunings.ts'
 import {
   statsKey,
@@ -53,10 +57,14 @@ export function loadProgress(): ProgressState {
     if (parsed.version !== 1) {
       return emptyProgress()
     }
+    const settings = { ...defaultSettings(), ...parsed.settings }
+    if (isPausedTuning(settings.tuningId)) {
+      settings.tuningId = defaultTuningId(settings.instrument)
+    }
     return {
       ...emptyProgress(),
       ...parsed,
-      settings: { ...defaultSettings(), ...parsed.settings },
+      settings,
     }
   } catch {
     return emptyProgress()

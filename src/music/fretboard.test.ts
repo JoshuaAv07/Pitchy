@@ -11,7 +11,7 @@ import {
   noteAt,
   scalePitchClasses,
 } from './fretboard.ts'
-import { findTuning, PRESET_TUNINGS } from './tunings.ts'
+import { findTuning, PRESET_TUNINGS, presetsFor } from './tunings.ts'
 
 describe('fretboard mapping', () => {
   it('maps standard guitar open strings', () => {
@@ -26,6 +26,14 @@ describe('fretboard mapping', () => {
     const tuning = findTuning('guitar-drop-d', [])
     expect(noteAt(tuning!, 0, 0).pitchClass).toBe(2)
     expect(noteAt(tuning!, 0, 2).pitchClass).toBe(4)
+  })
+
+  it('hides paused guitar presets', () => {
+    const ids = presetsFor('guitar').map((tuning) => tuning.id)
+    expect(ids).not.toContain('guitar-c-standard')
+    expect(ids).not.toContain('guitar-open-g')
+    expect(ids).not.toContain('guitar-dadgad')
+    expect(findTuning('guitar-open-g', [])?.paused).toBe(true)
   })
 
   it('maps drop C and bass drop C', () => {
