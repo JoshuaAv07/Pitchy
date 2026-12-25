@@ -55,7 +55,9 @@ export function PlayScreen() {
     void playNote({
       midi: note.midi,
       instrument: settings.instrument,
+      tuningId: tuning.id,
       stringIndex: note.position.stringIndex,
+      fret: note.position.fret,
     })
   }
 

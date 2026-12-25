@@ -17,13 +17,9 @@ npm test
 
 ## Recorded guitar notes
 
-Hearing currently uses a synth until real samples are added. Put WAV files in `public/samples/` using the layout in `public/samples/README.md`, then run:
+Hearing currently uses a synth until real samples are added. Drop WAV files into `public/samples/` using the names in `public/samples/README.md`.
 
-```bash
-npm run samples:index
-```
-
-Each sample is one string and one MIDI pitch, so the same note can sound different on different strings.
+`f02-E2.wav` means fret 2, note E2. Each sample is one tuning, one string, and one fret.
 
 ## Deploy on Vercel
 

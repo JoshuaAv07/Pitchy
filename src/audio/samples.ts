@@ -1,12 +1,13 @@
+import { midiToOctave, midiToPitchClass } from '../music/notes.ts'
 import { INSTRUMENT_STRING_COUNT, type InstrumentId } from '../music/tunings.ts'
-import type { PlayNoteRequest, SampleManifest } from './types.ts'
+import type { PlayNoteRequest } from './types.ts'
 
 export const SAMPLE_ROOT = '/samples'
-export const SAMPLE_MANIFEST_URL = `${SAMPLE_ROOT}/manifest.json`
+
+const FILE_NOTE_NAMES = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B']
 
 const bufferCache = new Map<string, AudioBuffer>()
 const missingKeys = new Set<string>()
-let manifestPromise: Promise<SampleManifest> | null = null
 
 export function musicianStringNumber(
   instrument: InstrumentId,
@@ -15,76 +16,49 @@ export function musicianStringNumber(
   return INSTRUMENT_STRING_COUNT[instrument] - stringIndex
 }
 
+export function tuningSampleFolder(tuningId: string, instrument: InstrumentId): string {
+  const prefix = `${instrument}-`
+  return tuningId.startsWith(prefix) ? tuningId.slice(prefix.length) : tuningId
+}
+
+export function noteFileLabel(midi: number): string {
+  return `${FILE_NOTE_NAMES[midiToPitchClass(midi)]}${midiToOctave(midi)}`
+}
+
 export function sampleKey(
-  instrument: InstrumentId,
-  stringIndex: number,
-  midi: number,
+  request: Pick<PlayNoteRequest, 'instrument' | 'tuningId' | 'stringIndex' | 'fret'>,
 ): string {
-  return `${instrument}:${stringIndex}:${midi}`
+  return `${request.instrument}:${request.tuningId}:${request.stringIndex}:${request.fret}`
+}
+
+export function sampleFileName(fret: number, midi: number, extension = 'wav'): string {
+  return `f${String(fret).padStart(2, '0')}-${noteFileLabel(midi)}.${extension}`
 }
 
 export function sampleFilePath(
-  instrument: InstrumentId,
-  stringIndex: number,
-  midi: number,
+  request: Pick<
+    PlayNoteRequest,
+    'instrument' | 'tuningId' | 'stringIndex' | 'fret' | 'midi'
+  >,
   extension = 'wav',
 ): string {
-  const stringNumber = musicianStringNumber(instrument, stringIndex)
-  const midiName = String(midi).padStart(3, '0')
-  return `${instrument}/string-${stringNumber}/${midiName}.${extension}`
+  const stringNumber = musicianStringNumber(request.instrument, request.stringIndex)
+  const tuningFolder = tuningSampleFolder(request.tuningId, request.instrument)
+  return `${request.instrument}/${tuningFolder}/string-${stringNumber}/${sampleFileName(request.fret, request.midi, extension)}`
 }
 
 export function bundledSampleUrl(relativePath: string): string {
   return `${SAMPLE_ROOT}/${relativePath.replace(/^\/+/, '')}`
 }
 
-export function emptyManifest(): SampleManifest {
-  return { version: 1, files: {} }
-}
-
-export function parseManifest(value: unknown): SampleManifest {
-  if (!value || typeof value !== 'object') {
-    return emptyManifest()
-  }
-  const record = value as { version?: unknown; files?: unknown }
-  if (record.version !== 1 || !record.files || typeof record.files !== 'object') {
-    return emptyManifest()
-  }
-  const files: Record<string, string> = {}
-  for (const [key, path] of Object.entries(record.files as Record<string, unknown>)) {
-    if (typeof path === 'string' && path.length > 0) {
-      files[key] = path
-    }
-  }
-  return { version: 1, files }
-}
-
-export function lookupManifestPath(
-  manifest: SampleManifest,
-  request: Pick<PlayNoteRequest, 'instrument' | 'stringIndex' | 'midi'>,
-): string | null {
-  return manifest.files[sampleKey(request.instrument, request.stringIndex, request.midi)] ?? null
-}
-
-async function loadManifest(): Promise<SampleManifest> {
-  if (!manifestPromise) {
-    manifestPromise = fetch(SAMPLE_MANIFEST_URL)
-      .then(async (response) => {
-        if (!response.ok) {
-          return emptyManifest()
-        }
-        return parseManifest(await response.json())
-      })
-      .catch(() => emptyManifest())
-  }
-  return manifestPromise
-}
-
 export async function loadBundledSample(
   context: AudioContext,
-  request: Pick<PlayNoteRequest, 'instrument' | 'stringIndex' | 'midi'>,
+  request: Pick<
+    PlayNoteRequest,
+    'instrument' | 'tuningId' | 'stringIndex' | 'fret' | 'midi'
+  >,
 ): Promise<AudioBuffer | null> {
-  const key = sampleKey(request.instrument, request.stringIndex, request.midi)
+  const key = sampleKey(request)
   const cached = bufferCache.get(key)
   if (cached) {
     return cached
@@ -93,15 +67,8 @@ export async function loadBundledSample(
     return null
   }
 
-  const manifest = await loadManifest()
-  const relativePath = lookupManifestPath(manifest, request)
-  if (!relativePath) {
-    missingKeys.add(key)
-    return null
-  }
-
   try {
-    const response = await fetch(bundledSampleUrl(relativePath))
+    const response = await fetch(bundledSampleUrl(sampleFilePath(request)))
     const contentType = response.headers.get('content-type') ?? ''
     if (!response.ok || contentType.includes('text/html')) {
       missingKeys.add(key)
@@ -114,13 +81,4 @@ export async function loadBundledSample(
     missingKeys.add(key)
     return null
   }
-}
-
-export function rememberSampleBuffer(key: string, buffer: AudioBuffer): void {
-  bufferCache.set(key, buffer)
-  missingKeys.delete(key)
-}
-
-export function cachedSampleBuffer(key: string): AudioBuffer | undefined {
-  return bufferCache.get(key)
 }

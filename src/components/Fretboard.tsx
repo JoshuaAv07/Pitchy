@@ -144,7 +144,9 @@ function FretRow({
             void playNote({
               midi: openNote.midi,
               instrument: tuning.instrument,
+              tuningId: tuning.id,
               stringIndex,
+              fret: 0,
             })
           }
           onFretClick?.({ stringIndex, fret: 0 }, openNote.midi)
@@ -260,7 +262,9 @@ function StringHit({
           void playNote({
             midi: note.midi,
             instrument: tuning.instrument,
+            tuningId: tuning.id,
             stringIndex,
+            fret,
           })
         }
         onFretClick?.(position, note.midi)

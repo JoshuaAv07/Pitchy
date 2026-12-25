@@ -1,11 +1,5 @@
 import { midiToFrequency } from '../music/notes.ts'
-import { getStoredSample } from './sampleStore.ts'
-import {
-  cachedSampleBuffer,
-  loadBundledSample,
-  rememberSampleBuffer,
-  sampleKey,
-} from './samples.ts'
+import { loadBundledSample } from './samples.ts'
 import type { PlayNoteRequest } from './types.ts'
 
 let audioContext: AudioContext | null = null
@@ -47,37 +41,9 @@ function playBuffer(context: AudioContext, buffer: AudioBuffer): void {
   source.start()
 }
 
-async function loadRecordedSample(
-  context: AudioContext,
-  request: PlayNoteRequest,
-): Promise<AudioBuffer | null> {
-  const key = sampleKey(request.instrument, request.stringIndex, request.midi)
-  const cached = cachedSampleBuffer(`local:${key}`)
-  if (cached) {
-    return cached
-  }
-  try {
-    const stored = await getStoredSample(request)
-    if (!stored) {
-      return null
-    }
-    const buffer = await context.decodeAudioData(await stored.blob.arrayBuffer())
-    rememberSampleBuffer(`local:${key}`, buffer)
-    return buffer
-  } catch {
-    return null
-  }
-}
-
 export async function playNote(request: PlayNoteRequest): Promise<void> {
   const context = getContext()
   await resumeContext(context)
-
-  const recorded = await loadRecordedSample(context, request)
-  if (recorded) {
-    playBuffer(context, recorded)
-    return
-  }
 
   const bundled = await loadBundledSample(context, request)
   if (bundled) {
