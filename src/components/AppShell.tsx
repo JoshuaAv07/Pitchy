@@ -6,7 +6,6 @@ import { useAppState } from '../state/AppState.tsx'
 import { Icon } from './Icons.tsx'
 
 const NAV = [
-  { to: '/', key: 'nav.home', icon: 'home' as const, end: true },
   { to: '/explore', key: 'nav.explore', icon: 'explore' as const },
   { to: '/practice', key: 'nav.practice', icon: 'practice' as const },
   { to: '/tunings', key: 'nav.tunings', icon: 'tunings' as const },
@@ -20,7 +19,11 @@ export function AppShell() {
   return (
     <div className="shell">
       <header className="topbar">
-        <NavLink to="/" className="brand">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) => (isActive ? 'brand active' : 'brand')}
+        >
           Pitchy
         </NavLink>
         <nav className="nav" aria-label="Pitchy">
@@ -28,7 +31,6 @@ export function AppShell() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.end}
               className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
             >
               <Icon name={item.icon} />

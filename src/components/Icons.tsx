@@ -1,6 +1,5 @@
 interface IconProps {
   name:
-    | 'home'
     | 'explore'
     | 'practice'
     | 'tunings'
@@ -24,12 +23,6 @@ export function Icon({ name }: IconProps) {
   }
 
   switch (name) {
-    case 'home':
-      return (
-        <svg {...common}>
-          <path d="M4 11.5 12 5l8 6.5V20H4z" />
-        </svg>
-      )
     case 'explore':
       return (
         <svg {...common}>
