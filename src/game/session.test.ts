@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { isFindMode, isNameMode, playsPromptSound } from './session.ts'
+import {
+  answersOnFretboard,
+  isFindMode,
+  isNameMode,
+  playsPromptSound,
+} from './session.ts'
 
 describe('practice modes', () => {
   it('treats hear as a naming mode with a prompt sound', () => {
@@ -11,5 +16,7 @@ describe('practice modes', () => {
   it('keeps listen as sound-only naming', () => {
     expect(isNameMode('listen')).toBe(true)
     expect(playsPromptSound('listen')).toBe(true)
+    expect(answersOnFretboard('listen')).toBe(true)
+    expect(isFindMode('listen')).toBe(false)
   })
 })

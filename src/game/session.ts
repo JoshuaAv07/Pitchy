@@ -120,6 +120,10 @@ export function isFindMode(kind: Question['kind']): boolean {
   return kind === 'find' || kind === 'timed-find' || kind === 'intervals'
 }
 
+export function answersOnFretboard(kind: Question['kind']): boolean {
+  return isFindMode(kind) || kind === 'listen'
+}
+
 export function checkPitchAnswer(question: Question, pitchClass: PitchClass): boolean {
   if (question.kind === 'intervals') {
     return pitchClass === question.targetPitchClass

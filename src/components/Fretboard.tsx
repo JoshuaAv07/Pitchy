@@ -152,7 +152,7 @@ function FretRow({
           onFretClick?.({ stringIndex, fret: 0 }, openNote.midi)
         }}
       >
-        {localeLabel(openNote.pitchClass)}
+        {showLabels ? localeLabel(openNote.pitchClass) : null}
       </button>
       <StringHit
         stringIndex={stringIndex}

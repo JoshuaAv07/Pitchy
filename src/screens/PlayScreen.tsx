@@ -10,6 +10,7 @@ import {
   checkPitchAnswer,
   checkPositionAnswer,
   checkScaleAnswer,
+  answersOnFretboard,
   isFindMode,
   isNameMode,
   playsPromptSound,
@@ -282,7 +283,7 @@ export function PlayScreen() {
         playOnClick={isFindMode(question.kind)}
         feedback={feedback}
         onFretClick={(position) => {
-          if (!isFindMode(question.kind) || locked) {
+          if (!answersOnFretboard(question.kind) || locked) {
             return
           }
           const clicked = noteAt(tuning, position.stringIndex, position.fret)
