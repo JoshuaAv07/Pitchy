@@ -10,7 +10,6 @@ export interface Tuning {
   preset: boolean
   paused?: boolean
   nameKey?: string
-  customName?: string
 }
 
 export const INSTRUMENT_STRING_COUNT: Record<InstrumentId, number> = {
@@ -133,26 +132,6 @@ export function isPausedTuning(tuningId: string): boolean {
   return PRESET_TUNINGS.some((tuning) => tuning.id === tuningId && tuning.paused)
 }
 
-export function findTuning(
-  tuningId: string,
-  customTunings: Tuning[],
-): Tuning | undefined {
-  return (
-    PRESET_TUNINGS.find((tuning) => tuning.id === tuningId) ??
-    customTunings.find((tuning) => tuning.id === tuningId)
-  )
-}
-
-export function createCustomTuning(
-  instrument: InstrumentId,
-  name: string,
-  openMidi: number[],
-): Tuning {
-  return {
-    id: `custom-${instrument}-${Date.now()}`,
-    instrument,
-    openMidi,
-    preset: false,
-    customName: name.trim(),
-  }
+export function findTuning(tuningId: string): Tuning | undefined {
+  return PRESET_TUNINGS.find((tuning) => tuning.id === tuningId)
 }

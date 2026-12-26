@@ -1,20 +1,21 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LOCALES } from '../i18n/index.ts'
 import type { LocaleCode } from '../music/notes.ts'
 import { useAppState } from '../state/AppState.tsx'
 import { Icon } from './Icons.tsx'
+import { InstrumentTuningPicker } from './InstrumentTuningPicker.tsx'
 
 const NAV = [
   { to: '/explore', key: 'nav.explore', icon: 'explore' as const },
   { to: '/practice', key: 'nav.practice', icon: 'practice' as const },
-  { to: '/tunings', key: 'nav.tunings', icon: 'tunings' as const },
   { to: '/progress', key: 'nav.progress', icon: 'progress' as const },
 ]
 
 export function AppShell() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useAppState()
+  const location = useLocation()
 
   return (
     <div className="shell">
@@ -39,6 +40,7 @@ export function AppShell() {
           ))}
         </nav>
         <div className="topbar-tools">
+          {location.pathname === '/' ? null : <InstrumentTuningPicker compact />}
           <label className="sr-only" htmlFor="language">
             {t('nav.language')}
           </label>

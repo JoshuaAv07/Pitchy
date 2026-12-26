@@ -1,5 +1,5 @@
 import type { AccidentalMode, LocaleCode, PitchClass } from '../music/notes.ts'
-import type { InstrumentId, Tuning } from '../music/tunings.ts'
+import type { InstrumentId } from '../music/tunings.ts'
 
 export type ThemeMode = 'light' | 'dark'
 export type FretCount = 12 | 15 | 24
@@ -39,7 +39,6 @@ export interface SessionRecord {
 export interface ProgressState {
   version: 1
   settings: Settings
-  customTunings: Tuning[]
   sessions: SessionRecord[]
   noteStats: Record<string, NoteStat>
   stringStats: Record<string, NoteStat>

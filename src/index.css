@@ -169,6 +169,52 @@ input {
   gap: 8px;
 }
 
+.instrument-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.segmented button {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line);
+}
+
+.segmented button.active {
+  background: var(--highlight);
+  color: var(--highlight-text);
+}
+
+.picker-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.picker-step {
+  display: grid;
+  gap: 8px;
+}
+
+.picker-label {
+  font-weight: 700;
+}
+
 select,
 input {
   min-height: 40px;
@@ -275,6 +321,9 @@ input {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg-elev);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .chip.active {
@@ -584,7 +633,7 @@ input {
 
 @media (max-width: 800px) {
   .topbar {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 8px 10px;
   }
@@ -596,6 +645,10 @@ input {
 
   .nav-link span {
     display: none;
+  }
+
+  .instrument-switch select {
+    max-width: 9.5rem;
   }
 
   .brand {

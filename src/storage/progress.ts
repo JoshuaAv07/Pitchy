@@ -2,10 +2,10 @@ import { detectLocale } from '../i18n/index.ts'
 import type { PitchClass } from '../music/notes.ts'
 import {
   defaultTuningId,
+  findTuning,
   INSTRUMENT_STRING_COUNT,
-  isPausedTuning,
+  type InstrumentId,
 } from '../music/tunings.ts'
-import type { Tuning } from '../music/tunings.ts'
 import {
   statsKey,
   type GameMode,
@@ -36,7 +36,6 @@ export function emptyProgress(): ProgressState {
   return {
     version: 1,
     settings: defaultSettings(),
-    customTunings: [],
     sessions: [],
     noteStats: {},
     stringStats: {},
@@ -53,17 +52,21 @@ export function loadProgress(): ProgressState {
     return emptyProgress()
   }
   try {
-    const parsed = JSON.parse(raw) as ProgressState
+    const parsed = JSON.parse(raw) as ProgressState & { customTunings?: unknown }
     if (parsed.version !== 1) {
       return emptyProgress()
     }
     const settings = { ...defaultSettings(), ...parsed.settings }
-    if (isPausedTuning(settings.tuningId)) {
+    const selected = findTuning(settings.tuningId)
+    if (!selected || selected.paused || selected.instrument !== settings.instrument) {
       settings.tuningId = defaultTuningId(settings.instrument)
     }
     return {
       ...emptyProgress(),
-      ...parsed,
+      sessions: parsed.sessions ?? [],
+      noteStats: parsed.noteStats ?? {},
+      stringStats: parsed.stringStats ?? {},
+      lastSession: parsed.lastSession ?? null,
       settings,
     }
   } catch {
@@ -136,13 +139,25 @@ export function saveSettings(progress: ProgressState, settings: Settings): Progr
   return next
 }
 
-export function saveCustomTunings(
-  progress: ProgressState,
-  customTunings: Tuning[],
-): ProgressState {
-  const next = { ...progress, customTunings }
-  saveProgress(next)
-  return next
+export function withInstrument(settings: Settings, instrument: InstrumentId): Settings {
+  if (settings.instrument === instrument) {
+    return settings
+  }
+  const stringCount = INSTRUMENT_STRING_COUNT[instrument]
+  return {
+    ...settings,
+    instrument,
+    tuningId: defaultTuningId(instrument),
+    strings: Array.from({ length: stringCount }, (_, index) => index),
+  }
+}
+
+export function withTuning(settings: Settings, tuningId: string): Settings {
+  const tuning = findTuning(tuningId)
+  if (!tuning || tuning.paused || tuning.instrument !== settings.instrument) {
+    return settings
+  }
+  return { ...settings, tuningId }
 }
 
 export function getWeakSpots(progress: ProgressState): PitchClass[] {

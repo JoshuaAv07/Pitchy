@@ -1,28 +1,26 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AccidentalMode, LocaleCode } from '../music/notes.ts'
-import {
-  defaultTuningId,
-  INSTRUMENT_STRING_COUNT,
-  presetsFor,
-  type InstrumentId,
-} from '../music/tunings.ts'
+import { INSTRUMENT_STRING_COUNT } from '../music/tunings.ts'
 import { useAppState } from '../state/AppState.tsx'
 import type { FretCount } from '../storage/types.ts'
 
 export function SetupScreen() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { settings, customTunings, updateSettings } = useAppState()
+  const { settings, updateSettings } = useAppState()
   const [draft, setDraft] = useState(settings)
 
-  const tunings = useMemo(() => {
-    return [
-      ...presetsFor(draft.instrument),
-      ...customTunings.filter((tuning) => tuning.instrument === draft.instrument),
-    ]
-  }, [customTunings, draft.instrument])
+  useEffect(() => {
+    setDraft((current) => ({
+      ...current,
+      instrument: settings.instrument,
+      tuningId: settings.tuningId,
+      strings:
+        current.instrument === settings.instrument ? current.strings : settings.strings,
+    }))
+  }, [settings.instrument, settings.tuningId, settings.strings])
 
   const stringCount = INSTRUMENT_STRING_COUNT[draft.instrument]
 
@@ -37,40 +35,6 @@ export function SetupScreen() {
           navigate('/practice')
         }}
       >
-        <label>
-          {t('setup.instrument')}
-          <select
-            value={draft.instrument}
-            onChange={(event) => {
-              const instrument = event.target.value as InstrumentId
-              const count = INSTRUMENT_STRING_COUNT[instrument]
-              setDraft((current) => ({
-                ...current,
-                instrument,
-                tuningId: defaultTuningId(instrument),
-                strings: Array.from({ length: count }, (_, index) => index),
-              }))
-            }}
-          >
-            <option value="guitar">{t('instrument.guitar')}</option>
-            <option value="bass">{t('instrument.bass')}</option>
-          </select>
-        </label>
-        <label>
-          {t('setup.tuning')}
-          <select
-            value={draft.tuningId}
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, tuningId: event.target.value }))
-            }
-          >
-            {tunings.map((tuning) => (
-              <option key={tuning.id} value={tuning.id}>
-                {tuning.customName ?? t(tuning.nameKey ?? 'tunings.standard')}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           {t('setup.fretCount')}
           <select

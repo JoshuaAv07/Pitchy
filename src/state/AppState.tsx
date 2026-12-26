@@ -11,7 +11,6 @@ import { defaultTuningId, findTuning, type Tuning } from '../music/tunings.ts'
 import {
   getWeakSpots,
   loadProgress,
-  saveCustomTunings,
   saveSession,
   saveSettings,
 } from '../storage/progress.ts'
@@ -22,9 +21,7 @@ interface AppStateValue {
   progress: ProgressState
   settings: Settings
   tuning: Tuning
-  customTunings: Tuning[]
   updateSettings: (patch: Partial<Settings>) => void
-  replaceCustomTunings: (tunings: Tuning[]) => void
   recordSession: (
     session: SessionRecord,
     answers: Array<{ pitchClass: PitchClass; stringIndex: number; missed: boolean }>,
@@ -37,11 +34,13 @@ const AppStateContext = createContext<AppStateValue | null>(null)
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
 
-  const selectedTuning = findTuning(progress.settings.tuningId, progress.customTunings)
+  const selectedTuning = findTuning(progress.settings.tuningId)
   const tuning =
-    selectedTuning && !selectedTuning.paused
+    selectedTuning &&
+    !selectedTuning.paused &&
+    selectedTuning.instrument === progress.settings.instrument
       ? selectedTuning
-      : findTuning(defaultTuningId(progress.settings.instrument), [])!
+      : findTuning(defaultTuningId(progress.settings.instrument))!
 
   useEffect(() => {
     document.documentElement.dataset.theme = progress.settings.theme
@@ -54,12 +53,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       progress,
       settings: progress.settings,
       tuning,
-      customTunings: progress.customTunings,
       updateSettings: (patch) => {
         setProgress((current) => saveSettings(current, { ...current.settings, ...patch }))
-      },
-      replaceCustomTunings: (tunings) => {
-        setProgress((current) => saveCustomTunings(current, tunings))
       },
       recordSession: (session, answers) => {
         setProgress((current) => saveSession(current, session, answers))

@@ -2,7 +2,6 @@ interface IconProps {
   name:
     | 'explore'
     | 'practice'
-    | 'tunings'
     | 'progress'
     | 'sun'
     | 'moon'
@@ -35,15 +34,6 @@ export function Icon({ name }: IconProps) {
         <svg {...common}>
           <path d="M5 19V9l7-4 7 4v10" />
           <path d="M9 19v-6h6v6" />
-        </svg>
-      )
-    case 'tunings':
-      return (
-        <svg {...common}>
-          <path d="M4 7h16M4 12h16M4 17h16" />
-          <circle cx="8" cy="7" r="1.6" fill="currentColor" />
-          <circle cx="14" cy="12" r="1.6" fill="currentColor" />
-          <circle cx="10" cy="17" r="1.6" fill="currentColor" />
         </svg>
       )
     case 'progress':

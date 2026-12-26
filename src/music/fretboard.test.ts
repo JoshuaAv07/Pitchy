@@ -15,7 +15,7 @@ import { findTuning, PRESET_TUNINGS, presetsFor } from './tunings.ts'
 
 describe('fretboard mapping', () => {
   it('maps standard guitar open strings', () => {
-    const tuning = findTuning('guitar-standard', [])
+    const tuning = findTuning('guitar-standard')
     expect(tuning).toBeDefined()
     expect(noteAt(tuning!, 0, 0).pitchClass).toBe(4)
     expect(noteAt(tuning!, 5, 0).pitchClass).toBe(4)
@@ -23,7 +23,7 @@ describe('fretboard mapping', () => {
   })
 
   it('maps drop D low string', () => {
-    const tuning = findTuning('guitar-drop-d', [])
+    const tuning = findTuning('guitar-drop-d')
     expect(noteAt(tuning!, 0, 0).pitchClass).toBe(2)
     expect(noteAt(tuning!, 0, 2).pitchClass).toBe(4)
   })
@@ -33,12 +33,12 @@ describe('fretboard mapping', () => {
     expect(ids).not.toContain('guitar-c-standard')
     expect(ids).not.toContain('guitar-open-g')
     expect(ids).not.toContain('guitar-dadgad')
-    expect(findTuning('guitar-open-g', [])?.paused).toBe(true)
+    expect(findTuning('guitar-open-g')?.paused).toBe(true)
   })
 
   it('maps drop C and bass drop C', () => {
-    const guitar = findTuning('guitar-drop-c', [])
-    const bass = findTuning('bass-drop-c', [])
+    const guitar = findTuning('guitar-drop-c')
+    const bass = findTuning('bass-drop-c')
     expect(noteAt(guitar!, 0, 0).pitchClass).toBe(0)
     expect(noteAt(bass!, 0, 0).pitchClass).toBe(0)
     expect(midiToPitchClass(guitar!.openMidi[0])).toBe(0)
@@ -52,18 +52,6 @@ describe('fretboard mapping', () => {
     expect(formatPitchClass(1, 'es', 'both')).toBe('Do# / Reb')
     expect(formatPitchClass(1, 'fr', 'flats')).toBe('Réb')
     expect(formatPitchClass(2, 'fr', 'sharps')).toBe('Ré')
-  })
-
-  it('supports a custom tuning', () => {
-    const custom = {
-      id: 'custom-test',
-      instrument: 'guitar' as const,
-      openMidi: [36, 41, 46, 51, 55, 60],
-      preset: false,
-      customName: 'Test C',
-    }
-    expect(noteAt(custom, 0, 0).pitchClass).toBe(0)
-    expect(noteAt(custom, 1, 2).pitchClass).toBe(7)
   })
 
   it('computes intervals and scale membership', () => {

@@ -7,7 +7,6 @@ import { PracticeScreen } from './screens/PracticeScreen.tsx'
 import { ProgressScreen } from './screens/ProgressScreen.tsx'
 import { ResultsScreen } from './screens/ResultsScreen.tsx'
 import { SetupScreen } from './screens/SetupScreen.tsx'
-import { TuningsScreen } from './screens/TuningsScreen.tsx'
 import { AppStateProvider } from './state/AppState.tsx'
 
 export default function App() {
@@ -23,7 +22,7 @@ export default function App() {
             <Route path="/play/:mode" element={<PlayScreen />} />
             <Route path="/results" element={<ResultsScreen />} />
             <Route path="/progress" element={<ProgressScreen />} />
-            <Route path="/tunings" element={<TuningsScreen />} />
+            <Route path="/tunings" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
