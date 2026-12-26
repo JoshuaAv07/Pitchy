@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import i18n from '../i18n/index.ts'
+import { setPlaybackVolume } from '../audio/player.ts'
 import { defaultTuningId, findTuning, type Tuning } from '../music/tunings.ts'
 import {
   getWeakSpots,
@@ -47,6 +48,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = progress.settings.language
     void i18n.changeLanguage(progress.settings.language)
   }, [progress.settings.theme, progress.settings.language])
+
+  useEffect(() => {
+    setPlaybackVolume(progress.settings.volume)
+  }, [progress.settings.volume])
 
   const value = useMemo<AppStateValue>(
     () => ({

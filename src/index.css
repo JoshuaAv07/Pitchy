@@ -169,6 +169,20 @@ input {
   gap: 8px;
 }
 
+.volume-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.volume-control input[type='range'] {
+  width: 92px;
+  min-height: 40px;
+  padding: 0;
+  accent-color: var(--highlight);
+  cursor: pointer;
+}
+
 .instrument-switch {
   display: flex;
   align-items: center;
@@ -649,6 +663,10 @@ input {
 
   .instrument-switch select {
     max-width: 9.5rem;
+  }
+
+  .volume-control input[type='range'] {
+    width: 72px;
   }
 
   .brand {

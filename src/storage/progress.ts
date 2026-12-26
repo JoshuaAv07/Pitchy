@@ -29,6 +29,7 @@ export function defaultSettings(): Settings {
     theme: 'light',
     strings: [0, 1, 2, 3, 4, 5],
     naturalsOnly: false,
+    volume: 1,
   }
 }
 
@@ -133,6 +134,7 @@ export function saveSettings(progress: ProgressState, settings: Settings): Progr
       ...settings,
       strings: strings.length > 0 ? strings : Array.from({ length: stringCount }, (_, i) => i),
       fretMax: Math.min(settings.fretMax, settings.fretCount),
+      volume: Math.min(1, Math.max(0, settings.volume)),
     },
   }
   saveProgress(next)

@@ -57,6 +57,20 @@ export function AppShell() {
               </option>
             ))}
           </select>
+          <label className="volume-control">
+            <span className="sr-only">{t('nav.volume')}</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={Math.round(settings.volume * 100)}
+              aria-label={t('nav.volume')}
+              onChange={(event) =>
+                updateSettings({ volume: Number(event.target.value) / 100 })
+              }
+            />
+          </label>
           <button
             type="button"
             className="icon-btn"

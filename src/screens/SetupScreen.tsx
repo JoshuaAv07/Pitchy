@@ -19,8 +19,9 @@ export function SetupScreen() {
       tuningId: settings.tuningId,
       strings:
         current.instrument === settings.instrument ? current.strings : settings.strings,
+      volume: settings.volume,
     }))
-  }, [settings.instrument, settings.tuningId, settings.strings])
+  }, [settings.instrument, settings.tuningId, settings.strings, settings.volume])
 
   const stringCount = INSTRUMENT_STRING_COUNT[draft.instrument]
 
@@ -139,6 +140,22 @@ export function SetupScreen() {
             })}
           </div>
         </fieldset>
+        <label>
+          {t('nav.volume')}
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={Math.round(draft.volume * 100)}
+            onChange={(event) =>
+              setDraft((current) => ({
+                ...current,
+                volume: Number(event.target.value) / 100,
+              }))
+            }
+          />
+        </label>
         <label className="check">
           <input
             type="checkbox"

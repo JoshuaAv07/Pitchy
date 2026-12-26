@@ -16,6 +16,7 @@ export interface Settings {
   theme: ThemeMode
   strings: number[]
   naturalsOnly: boolean
+  volume: number
 }
 
 export interface NoteStat {
